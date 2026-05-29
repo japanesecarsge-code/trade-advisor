@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trade Advisor Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen p-6">
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+  <div class="bg-white rounded-3xl shadow-xl p-8 flex justify-between items-center">
+    <div>
+      <h1 class="text-4xl font-bold">Trade Advisor Pro</h1>
+      <p class="text-gray-600">AI + Live Market Dashboard</p>
+    </div>
+    <div class="text-right">
+      <div id="userStatus" class="font-bold text-gray-600">Not logged in</div>
+      <button onclick="openLogin()" class="mt-2 bg-slate-900 text-white px-4 py-2 rounded-xl">Login</button>
+      <button onclick="logoutUser()" class="mt-2 bg-red-600 text-white px-4 py-2 rounded-xl">Logout</button>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+
+    <div class="bg-white p-6 rounded-3xl shadow">
+      <h2 class="text-xl font-bold mb-4">Portfolio</h2>
+
+      <input id="invest" type="range" min="50" max="5000" value="100"
+        oninput="updatePortfolio()" class="w-full"/>
+
+      <div class="mt-2 font-bold">$<span id="investVal">100</span>/month</div>
+
+      <div id="list" class="mt-4 space-y-2"></div>
+    </div>
+
+    <div class="bg-white p-6 rounded-3xl shadow">
+      <h2 class="text-xl font-bold mb-4">Growth</h2>
+      <button onclick="calc()" class="bg-black text-white px-4 py-2 rounded-xl">
+        Run
+      </button>
+      <div id="result" class="mt-4 text-green-600 text-2xl font-bold"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const FINNHUB_KEY = "YOUR_FINNHUB_KEY";
+
+const portfolio = [
+  { s: "VOO", p: 30 },
+  { s: "MSFT", p: 20 },
+  { s: "NVDA", p: 15 },
+  { s: "GOOGL", p: 15 },
+  { s: "AVGO", p: 10 },
+  { s: "KO", p: 10 }
+];
+
+async function price(symbol){
+  try {
+    const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${FINNHUB_KEY}`);
+    const d = await r.json();
+    return d.c;
+  } catch {
+    return null;
+  }
+}
+
+async function updatePortfolio(){
+  const val = document.getElementById("invest").value;
+  document.getElementById("investVal").innerText = val;
+
+  const box = document.getElementById("list");
+  box.innerHTML = "Loading...";
+
+  let html = "";
+
+  for(const x of portfolio){
+    const p = await price(x.s);
+    const alloc = ((val * x.p)/100).toFixed(0);
+
+    html += `<div class="flex justify-between border p-2 rounded-xl">
+      <div><b>${x.s}</b><div class="text-xs text-gray-500">$${p ?? "N/A"}</div></div>
+      <div class="text-green-600 font-bold">$${alloc}</div>
+    </div>`;
+  }
+
+  box.innerHTML = html;
+}
+
+function calc(){
+  let m = document.getElementById("invest").value;
+  let total = 0;
+  for(let i=0;i<120;i++){
+    total = (total + m) * 1.008;
+  }
+  document.getElementById("result").innerText = "$" + total.toFixed(0);
+}
+
+function openLogin(){ alert("Next step: Firebase login"); }
+function logoutUser(){ alert("Logout"); }
+
+updatePortfolio();
+</script>
+
+</body>
+</html>
